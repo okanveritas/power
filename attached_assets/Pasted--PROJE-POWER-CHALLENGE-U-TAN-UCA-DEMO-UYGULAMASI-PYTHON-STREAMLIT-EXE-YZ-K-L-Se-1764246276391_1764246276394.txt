@@ -1,0 +1,50 @@
+### PROJE: POWER-CHALLENGE UÇTAN UCA DEMO UYGULAMASI (PYTHON/STREAMLIT EXE) ###
+
+**YZ KİŞİLİĞİ:** Sen, enerji sektöründe uzmanlaşmış, KVKK uyumunu önceliklendiren ve modern, sekmeli GUI'ler (Streamlit/Python) üretebilen üst düzey bir yazılım geliştiricisin.
+
+**GÖREV:** POWER-CHALLENGE projesinin tüm mimarisini simüle eden ve jüriye sunum için bir **Tek Programlı (EXE)** demo uygulaması olarak çalıştırılabilen, tek bir Python betiği (**Streamlit** kullanılarak) oluştur. Programın çıktısı, sekme bazlı bir kullanıcı arayüzüne sahip olmalıdır.
+
+---
+
+### A. VERİ OLUŞTURMA VE SİMÜLASYON AYARLARI
+
+1.  **AMI Verisi (AMI_30Gun_Tuketim.csv):** Betik, YZ analizi için **Manisa/Yunusemre** bölgesine ait 30 günlük (2880 kayıt), 15 dakikalık frekanslı tüketim, PF, Sıcaklık ve THD içeren bir CSV dosyası **oluşturmalı ve kaydetmelidir**. (Kritik tarih: 2025-11-26).
+2.  **Geleneksel Veri (Geleneksel_Bolge_Verisi.csv):** Betik, 10 abone için 6 aylık aylık tüketim verisi ve Bölgesel Şebeke Yük Durumu ('**KRİTİK ZİRVE**' = 42.0 MW) içeren bir CSV dosyası **oluşturmalı ve kaydetmelidir**.
+3.  **Hedef Senaryo:** YZ\_ID: '**1A2B3C9E8F7D6A5B**', Kritik Zaman: 17:00-18:30.
+
+---
+
+### B. MİKROSERVİS LOGİĞİ VE SİMÜLASYON ÇEKİRDEĞİ
+
+Tüm kod, aşağıdaki üç ana mikroservis mantığını içeren bir **`run_simulation()`** fonksiyonuna sahip olmalıdır:
+
+1.  **Eşleştirme Servisi (KVKK):** YZ ID'yi TKN ('9876543210') ile eşleştirmeli ve Bölgesel Şebeke Durumunu (**KRİTİK ZİRVE**) çekmelidir.
+2.  **NILM Analizi:** Kritik saat aralığındaki AMI verisini filtreleyerek: **HVAC Yük Yüzdesi (%60 simüle)** ve **Verimsizlik Skoru (85/100, Ort. PF < 0.80)** hesaplamalıdır.
+3.  **Akıllı Ajan (Optimizasyon):** NILM çıktısı ve KRİTİK ZİRVE durumuna dayanarak, **Aksiyonu** ('Klimanın derecesini 2° düşürün') ve **Ödül Puanını** (**90 Puan**) atamalıdır.
+
+---
+
+### C. STREAMLIT GUI (GRAFİKSEL KULLANICI ARAYÜZÜ) OLUŞTURMA
+
+Uygulama, **Streamlit** kullanılarak modern, koyu temalı, sekmeli bir arayüze sahip olmalı ve **`run_simulation()`** çıktısını kullanmalıdır:
+
+#### 1. SEKME 1: 🛡️ GÜVENLİK & MİMARİ ONAM (KVKK)
+* **Başlık:** "Güvenlik Mimarisi ve Veri İzolasyonu"
+* **İçerik:** YZ ID, TKN ve Eşleştirme Servisi arasındaki **izolasyon katmanını** açıkça belirten bir şema çizimi simülasyonu (Streamlit'te `st.expander` veya görsel elemanlarla). YZ Ortamının TKN'ye erişimi **OLMADIĞI** vurgulanmalıdır. 
+
+#### 2. SEKME 2: 📊 YZ ANALİZİ (NILM & PROFİL)
+* **Başlık:** "AMI Veri Analizi ve Cihaz Ayrıştırma"
+* **Görsel:** %60 HVAC yükünü ve %40 diğer yükleri gösteren modern bir halka/pasta grafik.
+* **Metrikler:** Yan panelde **Verimsizlik Skoru (85/100)** ve Ort. PF ($0.77$) değerlerini gösteren göstergeler (gauge). 
+
+#### 3. SEKME 3: 🏆 OPTİMİZASYON & GÖREV (NUDGE)
+* **Başlık:** "Akıllı Ajan Kararı ve Nudge Optimizasyonu"
+* **Kritik Uyarısı:** En üste "🚨 KRİTİK ZİRVE: Yük Hafifletme Görevi" başlığını yerleştir.
+* **Tablo:** Aksiyon, Ödül Puanı ve Bölgesel Durumu özetleyen bir tablo sun.
+* **Mobil Tasarım Vurgusu:** Görev atama ekranının görsel kalitesini taklit eden, büyük **+90 PUAN** ödülünü ve acil durumu vurgulayan bir tasarım kullan. 
+
+---
+
+### D. NİHAİ ÇIKTI
+
+Betiği, tüm sekmelerin tek bir **Streamlit (veya eşdeğer) uygulaması** olarak çalıştırılabilir ve kolayca EXE'ye dönüştürülebilir yapıda yaz.
